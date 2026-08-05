@@ -4,6 +4,7 @@ import json
 import sys
 import unittest
 from collections import Counter
+from copy import deepcopy
 from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -122,6 +123,46 @@ class GeneratedOutputTests(unittest.TestCase):
                     for event in policy_events
                 )
             )
+
+
+class SchemaHardGateTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        store = OlistDataStore(PROJECT_ROOT / "data")
+        cls.verifier = VerifierAgent(store)
+        cls.valid = json.loads(
+            (PROJECT_ROOT / "output" / "EC_002.json").read_text(encoding="utf-8")
+        )
+
+    def test_rejects_missing_required_field(self) -> None:
+        output = deepcopy(self.valid)
+        del output["delivery_analysis"]["delivered_at"]
+        with self.assertRaisesRegex(ValueError, "delivered_at.*required"):
+            self.verifier.run(output)
+
+    def test_rejects_additional_field(self) -> None:
+        output = deepcopy(self.valid)
+        output["case_assessment"]["explanation"] = "not in README schema"
+        with self.assertRaisesRegex(ValueError, "Additional properties"):
+            self.verifier.run(output)
+
+    def test_rejects_invalid_id_pattern(self) -> None:
+        output = deepcopy(self.valid)
+        output["affected_entities"]["order_ids"] = ["not-an-olist-id"]
+        with self.assertRaisesRegex(ValueError, "does not match"):
+            self.verifier.run(output)
+
+    def test_rejects_more_than_two_decimals(self) -> None:
+        output = deepcopy(self.valid)
+        output["payment_reconciliation"]["payment_total_brl"] = 212.271
+        with self.assertRaisesRegex(ValueError, "at most 2 decimals"):
+            self.verifier.run(output)
+
+    def test_rejects_action_order_violation(self) -> None:
+        output = deepcopy(self.valid)
+        output["resolution_actions"] = list(reversed(output["resolution_actions"]))
+        with self.assertRaisesRegex(ValueError, "required policy order"):
+            self.verifier.run(output)
 
 
 if __name__ == "__main__":

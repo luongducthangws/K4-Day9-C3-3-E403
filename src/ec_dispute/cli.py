@@ -6,6 +6,7 @@ import platform
 import sys
 import uuid
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from importlib.metadata import version
 from pathlib import Path
@@ -35,7 +36,10 @@ def run_pipeline(
     project_root: Path,
     model_id: str | None = None,
     ollama_host: str = "http://127.0.0.1:11434",
+    workers: int = 1,
 ) -> dict[str, Any]:
+    if not 1 <= workers <= 8:
+        raise ValueError("workers must be between 1 and 8")
     input_dir = project_root / "input"
     output_dir = project_root / "output"
     logging_dir = project_root / "logging"
@@ -47,28 +51,44 @@ def run_pipeline(
     run_id = str(uuid.uuid4())
     started_at = datetime.now(timezone.utc)
     outputs: list[dict[str, Any]] = []
-    model_client = (
-        OllamaPolicyClient(model_id=model_id, host=ollama_host) if model_id else None
-    )
+    usage_records: list[dict[str, Any]] = []
 
     for old_output in output_dir.glob("EC_*.json"):
         old_output.unlink()
 
     with TraceWriter(logging_dir / "trace.jsonl", run_id) as trace:
-        graph = InvestigationGraph(store, trace, model_client=model_client)
-        for case in cases:
+        def process_case(
+            case: dict[str, Any],
+        ) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+            # Each concurrent case owns its graph/client state. The immutable
+            # data store and lock-protected trace writer are safely shared.
+            model_client = (
+                OllamaPolicyClient(model_id=model_id, host=ollama_host)
+                if model_id
+                else None
+            )
+            graph = InvestigationGraph(store, trace, model_client=model_client)
             output = graph.invoke(case)
+            return output, graph.policy_agent.usage_records
+
+        with ThreadPoolExecutor(max_workers=workers) as executor:
+            results = executor.map(process_case, cases)
+            for case, (output, case_usage) in zip(cases, results):
+                usage_records.extend(case_usage)
+                outputs.append(output)
+
+        # Write in case-id order so artifacts remain deterministic even though
+        # model calls and trace events finish out of order.
+        for case, output in zip(cases, outputs):
             output_path = output_dir / f"{case['case_id']}.json"
             with output_path.open("w", encoding="utf-8") as handle:
                 json.dump(output, handle, ensure_ascii=False, indent=2)
                 handle.write("\n")
-            outputs.append(output)
 
     finished_at = datetime.now(timezone.utc)
     issue_counts = Counter(
         output["case_assessment"]["primary_issue"] for output in outputs
     )
-    usage_records = graph.policy_agent.usage_records
     model_metadata = (
         {
             "id": model_id,
@@ -109,6 +129,7 @@ def run_pipeline(
         "runtime": {
             "python": platform.python_version(),
             "platform": platform.platform(),
+            "workers": workers,
         },
         "primary_issue_counts": dict(sorted(issue_counts.items())),
     }
@@ -136,12 +157,19 @@ def main() -> None:
         default="http://127.0.0.1:11434",
         help="local Ollama REST endpoint",
     )
+    parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="number of cases to process concurrently (1-8)",
+    )
     args = parser.parse_args()
     try:
         metadata = run_pipeline(
             args.project_root.resolve(),
             model_id=args.model,
             ollama_host=args.ollama_host,
+            workers=args.workers,
         )
     except Exception as exc:
         print(f"Pipeline failed: {exc}", file=sys.stderr)

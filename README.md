@@ -279,7 +279,7 @@ ollama pull qwen2.5:7b
 Chạy đủ 50 case với model thật:
 
 ```bash
-python3 run_pipeline.py --model qwen2.5:7b
+python3 run_pipeline.py --model qwen2.5:7b --workers 4
 ```
 
 Chạy kiểm thử:
@@ -294,14 +294,14 @@ Tạo file nộp bài sau khi toàn bộ test đạt:
 python3 package_output.py
 ```
 
-Script chỉ tạo `output.zip` khi `output/` có đúng 50 JSON, `case_id` khớp tên file và archive vượt qua kiểm tra integrity.
+Script chỉ tạo `output.zip` khi `output/` có đúng 50 JSON, tất cả đều qua schema/cross-field hard gate, `case_id` khớp tên file, và từng entry trong archive khớp byte với file nguồn.
 
 Kết quả mong đợi:
 
 - 50 file `output/EC_*.json`.
 - 400 dòng trong `logging/trace.jsonl` (8 handoff event cho mỗi case).
 - `logging/metadata.json` ghi model 7.61B, 50 model call, token usage và phân bố primary issue.
-- 6 test end-to-end đều `OK`.
+- 11 test end-to-end và schema hard gate đều `OK`.
 
 Mã nguồn chính nằm trong `src/ec_dispute/`:
 
@@ -310,6 +310,8 @@ Mã nguồn chính nằm trong `src/ec_dispute/`:
 - `graph.py`: coordinator, contract và handoff graph.
 - `ollama_client.py`: gọi Qwen local với JSON schema, temperature 0 và seed cố định.
 - `cli.py`: chạy batch, ghi output, trace và metadata.
+
+Formal JSON Schema dùng làm hard gate nằm tại `schemas/output.schema.json`. Schema yêu cầu đủ field, cấm field dư, kiểm tra enum/type/pattern/array limit và được kết hợp với các kiểm tra cross-field của Verifier Agent.
 
 | Thời gian   | Checkpoint   | Nội dung             |
 | ----------- | ------------ | -------------------- |

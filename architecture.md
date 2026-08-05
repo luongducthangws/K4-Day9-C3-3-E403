@@ -59,7 +59,7 @@ Các agent không truyền prompt tự do cho nhau. Handoff là dictionary có c
 5. Delivery Agent tính variance theo timestamp trong CSV và lấy `shipping_limit_date` sớm nhất của từng seller.
 6. Policy Agent áp dụng sáu luật primary issue đúng thứ tự ưu tiên, sau đó mới thêm secondary issues và actions.
 7. Coordinator dựng evidence chỉ từ ID có thể truy ngược về CSV.
-8. Verifier kiểm tra enum, timestamp, số hữu hạn, null handling, array limit, root cause, action order và sự tồn tại của evidence. Nếu có lỗi, case không được coi là hoàn thành.
+8. Verifier áp dụng `schemas/output.schema.json` trước, sau đó kiểm tra chéo timestamp, số tiền, entity, root cause, evidence, responsibility, refund và action order. Nếu có lỗi, case không được coi là hoàn thành.
 
 ## 5. Model dưới 10B và deterministic guardrail
 
@@ -77,6 +77,8 @@ Các phép join, cộng tiền, tính giờ, evidence, refund và actions không
 - `tests/test_pipeline.py`: kiểm tra end-to-end và các hard gate quan trọng.
 
 Trace luôn được mở ở chế độ ghi mới. Output `EC_*.json` cũ được thay thế trước mỗi lượt chạy để tránh trộn artifact giữa các run.
+
+Batch runner hỗ trợ `--workers 1..8`. Mỗi case song song sở hữu graph và Ollama client riêng; data index chỉ được đọc, còn TraceWriter dùng lock để mỗi JSONL event được ghi nguyên vẹn. Output chỉ được ghi sau khi các worker hoàn tất và luôn theo thứ tự `EC_001` đến `EC_050`.
 
 ## 7. Xử lý lỗi
 

@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/schemas/ec-policy-v2-output.schema.json",
+  "title": "EC_POLICY_V2 dispute resolution output",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "case_id",
+    "case_assessment",
+    "affected_entities",
+    "customer_context",
+    "product_context",
+    "delivery_analysis",
+    "payment_reconciliation",
+    "root_cause_analysis",
+    "evidence_ids",
+    "financial_resolution",
+    "resolution_actions"
+  ],
+  "properties": {
+    "case_id": {
+      "type": "string",
+      "pattern": "^EC_(00[1-9]|0[1-4][0-9]|050)$"
+    },
+    "case_assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["primary_issue", "secondary_issues", "case_status", "confidence"],
+      "properties": {
+        "primary_issue": { "$ref": "#/$defs/primaryIssue" },
+        "secondary_issues": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/secondaryIssue" }
+        },
+        "case_status": {
+          "type": "string",
+          "enum": ["action_required", "no_action"]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "affected_entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["order_ids", "item_ids", "seller_ids", "payment_ids"],
+      "properties": {
+        "order_ids": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/hexId" }
+        },
+        "item_ids": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/compositeId" }
+        },
+        "seller_ids": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/hexId" }
+        },
+        "payment_ids": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/compositeId" }
+        }
+      }
+    },
+    "customer_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["customer_unique_id", "related_order_ids"],
+      "properties": {
+        "customer_unique_id": { "$ref": "#/$defs/hexId" },
+        "related_order_ids": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/hexId" }
+        }
+      }
+    },
+    "product_context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["product_ids", "category_names"],
+      "properties": {
+        "product_ids": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/hexId" }
+        },
+        "category_names": {
+          "type": "array",
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "delivery_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "delivered_at",
+        "estimated_delivery_at",
+        "carrier_handoff_at",
+        "delivery_variance_hours",
+        "seller_handoff_analysis",
+        "late_handoff_seller_ids"
+      ],
+      "properties": {
+        "delivered_at": { "$ref": "#/$defs/nullableTimestamp" },
+        "estimated_delivery_at": { "$ref": "#/$defs/nullableTimestamp" },
+        "carrier_handoff_at": { "$ref": "#/$defs/nullableTimestamp" },
+        "delivery_variance_hours": { "$ref": "#/$defs/nullableNumber" },
+        "seller_handoff_analysis": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "seller_id",
+              "shipping_limit_at",
+              "handoff_variance_hours",
+              "late_handoff"
+            ],
+            "properties": {
+              "seller_id": { "$ref": "#/$defs/hexId" },
+              "shipping_limit_at": { "$ref": "#/$defs/nullableTimestamp" },
+              "handoff_variance_hours": { "$ref": "#/$defs/nullableNumber" },
+              "late_handoff": { "type": "boolean" }
+            }
+          }
+        },
+        "late_handoff_seller_ids": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/hexId" }
+        }
+      }
+    },
+    "payment_reconciliation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "item_total_brl",
+        "freight_total_brl",
+        "expected_total_brl",
+        "payment_total_brl",
+        "difference_brl",
+        "reconciled",
+        "payment_types"
+      ],
+      "properties": {
+        "currency": { "const": "BRL" },
+        "item_total_brl": { "$ref": "#/$defs/nullableNonNegativeNumber" },
+        "freight_total_brl": { "$ref": "#/$defs/nullableNonNegativeNumber" },
+        "expected_total_brl": { "$ref": "#/$defs/nullableNonNegativeNumber" },
+        "payment_total_brl": { "type": "number", "minimum": 0 },
+        "difference_brl": { "$ref": "#/$defs/nullableNumber" },
+        "reconciled": {
+          "oneOf": [{ "type": "boolean" }, { "type": "null" }]
+        },
+        "payment_types": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "type": "string", "minLength": 1 }
+        }
+      }
+    },
+    "root_cause_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ranked_causes", "responsible_parties"],
+      "properties": {
+        "ranked_causes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 3,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["cause_code", "rank"],
+            "properties": {
+              "cause_code": { "$ref": "#/$defs/rootCause" },
+              "rank": { "type": "integer", "minimum": 1, "maximum": 3 }
+            }
+          }
+        },
+        "responsible_parties": {
+          "type": "array",
+          "maxItems": 3,
+          "items": { "$ref": "#/$defs/responsibleParty" }
+        }
+      }
+    },
+    "evidence_ids": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/evidenceId" }
+    },
+    "financial_resolution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["currency", "recommended_refund_brl"],
+      "properties": {
+        "currency": { "const": "BRL" },
+        "recommended_refund_brl": { "type": "number", "minimum": 0 }
+      }
+    },
+    "resolution_actions": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/resolutionAction" }
+    }
+  },
+  "$defs": {
+    "hexId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "compositeId": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}:[1-9][0-9]*$"
+    },
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])-([0-2][0-9]|3[01]) ([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]$"
+    },
+    "nullableTimestamp": {
+      "oneOf": [{ "$ref": "#/$defs/timestamp" }, { "type": "null" }]
+    },
+    "nullableNumber": {
+      "oneOf": [{ "type": "number" }, { "type": "null" }]
+    },
+    "nullableNonNegativeNumber": {
+      "oneOf": [
+        { "type": "number", "minimum": 0 },
+        { "type": "null" }
+      ]
+    },
+    "primaryIssue": {
+      "type": "string",
+      "enum": [
+        "canceled_order_paid",
+        "unavailable_order_paid",
+        "late_delivery_seller",
+        "late_delivery_logistics",
+        "valid_split_payment",
+        "unsupported_late_claim"
+      ]
+    },
+    "secondaryIssue": {
+      "type": "string",
+      "enum": [
+        "multi_item_order",
+        "multi_seller_order",
+        "split_payment",
+        "repeat_customer",
+        "multiple_categories"
+      ]
+    },
+    "rootCause": {
+      "type": "string",
+      "enum": [
+        "SELLER_HANDOFF_AFTER_LIMIT",
+        "CARRIER_DELIVERED_AFTER_ESTIMATE",
+        "ORDER_CANCELED_AFTER_PAYMENT",
+        "ORDER_UNAVAILABLE_AFTER_PAYMENT",
+        "MULTIPLE_PAYMENTS_RECONCILED",
+        "DELIVERY_WITHIN_ESTIMATE"
+      ]
+    },
+    "responsibleParty": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["party_type", "party_id"],
+          "properties": {
+            "party_type": { "const": "seller" },
+            "party_id": { "$ref": "#/$defs/hexId" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["party_type", "party_id"],
+          "properties": {
+            "party_type": { "const": "platform" },
+            "party_id": { "const": "OLIST_PLATFORM" }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["party_type", "party_id"],
+          "properties": {
+            "party_type": { "const": "logistics_provider" },
+            "party_id": { "const": "LOGISTICS_PROVIDER" }
+          }
+        }
+      ]
+    },
+    "evidenceId": {
+      "type": "string",
+      "pattern": "^(order:[0-9a-f]{32}|item:[0-9a-f]{32}:[1-9][0-9]*|payment:[0-9a-f]{32}:[1-9][0-9]*|seller:[0-9a-f]{32}|policy:(SELLER_HANDOFF_AFTER_LIMIT|CARRIER_DELIVERED_AFTER_ESTIMATE|ORDER_CANCELED_AFTER_PAYMENT|ORDER_UNAVAILABLE_AFTER_PAYMENT|MULTIPLE_PAYMENTS_RECONCILED|DELIVERY_WITHIN_ESTIMATE))$"
+    },
+    "resolutionAction": {
+      "type": "string",
+      "enum": [
+        "issue_full_refund",
+        "refund_freight",
+        "explain_valid_split_payment",
+        "reject_late_refund",
+        "review_seller_handoff",
+        "review_carrier_delay",
+        "verify_refund_completion",
+        "coordinate_multi_seller_case",
+        "verify_payment_allocation"
+      ]
+    }
+  }
+}
