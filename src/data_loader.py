@@ -40,10 +40,10 @@ class DataLoader:
         return rows.to_dict(orient='records')
 
     def get_order_payments(self, order_id: str) -> List[Dict[str, Any]]:
+        # Keep the source CSV row order: output arrays must stay stable relative to the data.
         rows = self.payments_df[self.payments_df['order_id'] == order_id]
         if rows.empty:
             return []
-        rows = rows.sort_values(by='payment_sequential')
         return rows.to_dict(orient='records')
 
     def get_customer(self, customer_id: str) -> Optional[Dict[str, Any]]:
@@ -62,9 +62,10 @@ class DataLoader:
         if row.empty:
             return None
         res = row.iloc[0].to_dict()
+        # Report the category exactly as stored in products.csv. The English translation is
+        # kept alongside for reasoning only: it is not a value that exists in the source data.
         cat_pt = res.get('product_category_name')
-        if pd.notna(cat_pt) and cat_pt in self.cat_map:
-            res['category_name_english'] = self.cat_map[cat_pt]
-        else:
-            res['category_name_english'] = cat_pt if pd.notna(cat_pt) else None
+        cat_pt = cat_pt if pd.notna(cat_pt) else None
+        res['category_name'] = cat_pt
+        res['category_name_english'] = self.cat_map.get(cat_pt) if cat_pt else None
         return res

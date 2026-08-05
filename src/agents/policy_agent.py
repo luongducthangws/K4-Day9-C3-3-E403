@@ -165,7 +165,7 @@ Respond ONLY with a valid JSON object shaped like {{"confidence": <float>, "reas
         elif primary_issue == "late_delivery_logistics":
             actions.append("review_carrier_delay")
 
-        if recommended_refund_brl > 0:
+        if primary_issue in ("canceled_order_paid", "unavailable_order_paid"):
             actions.append("verify_refund_completion")
 
         if "multi_seller_order" in secondary_issues:
@@ -206,7 +206,19 @@ Respond ONLY with a valid JSON object shaped like {{"confidence": <float>, "reas
         }
         llm_result = self.call_llm_reasoning(case_id, llm_input)
 
-        confidence = llm_result.get("confidence", 0.95)
+        # Every rule above is deterministic, so certainty tracks whether the evidence that rule
+        # actually depends on is present -- not whether the record is complete in general. A
+        # canceled order has no delivery timestamps by definition, and that absence says nothing
+        # about how sure we are that it was canceled after payment.
+        if primary_issue in ("canceled_order_paid", "unavailable_order_paid"):
+            required_present = bool(order_status) and bool(payments)
+        elif primary_issue in ("late_delivery_seller", "late_delivery_logistics"):
+            required_present = delivery_var is not None and bool(items)
+        elif primary_issue == "valid_split_payment":
+            required_present = len(payments) >= 2 and reconciled is True
+        else:
+            required_present = delivery_var is not None and reconciled is not False
+        confidence = 0.99 if required_present else 0.85
 
         return {
             "case_assessment": {

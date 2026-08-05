@@ -20,11 +20,12 @@ class PaymentAgent:
         payment_total_brl = round(payment_total_brl, 2)
 
         if not items:
-            # Order with no items
+            # Order with no items: totals over an empty set are 0, but there is nothing
+            # to reconcile against, so expected/difference/reconciled stay undefined.
             return {
                 "currency": "BRL",
-                "item_total_brl": None,
-                "freight_total_brl": None,
+                "item_total_brl": 0.0,
+                "freight_total_brl": 0.0,
                 "expected_total_brl": None,
                 "payment_total_brl": payment_total_brl,
                 "difference_brl": None,

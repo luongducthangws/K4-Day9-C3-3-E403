@@ -22,7 +22,7 @@ graph TD
         PaymentAgent --> Handoff2[Payment Reconciliation Context]
         CustProdAgent --> Handoff3[Customer & Product Context]
         
-        Handoff1 --> PolicyAgent[Policy Agent EC_POLICY_V2 / Qwen 3.5 9B]
+        Handoff1 --> PolicyAgent[Policy Agent EC_POLICY_V2 / Qwen 2.5 7B]
         Handoff2 --> PolicyAgent
         Handoff3 --> PolicyAgent
     end
@@ -58,10 +58,10 @@ graph TD
 
 ### 🔹 Customer & Product Agent (`src/agents/customer_product_agent.py`)
 - **Vai trò:** Thu thập bối cảnh khách hàng và thông tin sản phẩm.
-- **Nhiệm vụ:** Tra cứu `customer_unique_id`, các đơn hàng lặp lại (`related_order_ids`), danh mục sản phẩm đã dịch sang tiếng Anh (`category_names`).
+- **Nhiệm vụ:** Tra cứu `customer_unique_id`, các đơn hàng lặp lại (`related_order_ids`), danh mục sản phẩm giữ nguyên giá trị gốc trong `products.product_category_name` (`category_names`) — không dùng bản dịch tiếng Anh, vì giá trị xuất ra phải tồn tại nguyên văn trong nguồn.
 
 ### 🔹 Policy Agent (`src/agents/policy_agent.py`)
-- **Vai trò:** Áp dụng bộ quy tắc `EC_POLICY_V2` kết hợp suy luận mô hình Qwen 3.5 9B.
+- **Vai trò:** Áp dụng bộ quy tắc `EC_POLICY_V2`; mô hình Qwen 2.5 7B (OpenRouter) sinh phần diễn giải quyết định, mọi con số và phân loại do luật tất định quyết.
 - **Nhiệm vụ:**
   - Phân loại `primary_issue` theo thứ tự ưu tiên nghiệp vụ.
   - Áp dụng danh sách `secondary_issues` theo thứ tự quy định.

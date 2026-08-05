@@ -4,8 +4,10 @@ class VerifierAgent:
     def verify_and_clean(self, result: Dict[str, Any], has_items: bool) -> Dict[str, Any]:
         # Enforce null rules if no items
         if not has_items:
-            result['payment_reconciliation']['item_total_brl'] = None
-            result['payment_reconciliation']['freight_total_brl'] = None
+            # Only expected_total, difference and reconciled are undefined without items.
+            # item/freight totals are sums over an empty set, i.e. 0.
+            result['payment_reconciliation']['item_total_brl'] = 0.0
+            result['payment_reconciliation']['freight_total_brl'] = 0.0
             result['payment_reconciliation']['expected_total_brl'] = None
             result['payment_reconciliation']['difference_brl'] = None
             result['payment_reconciliation']['reconciled'] = None

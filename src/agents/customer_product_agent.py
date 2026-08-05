@@ -27,9 +27,9 @@ class CustomerProductAgent:
                 product_ids.append(pid)
                 prod_info = self.data_loader.get_product(pid)
                 if prod_info:
-                    cat_eng = prod_info.get('category_name_english')
-                    if cat_eng and cat_eng not in category_names:
-                        category_names.append(cat_eng)
+                    cat = prod_info.get('category_name')
+                    if cat and cat not in category_names:
+                        category_names.append(cat)
 
         return {
             "customer_context": {
