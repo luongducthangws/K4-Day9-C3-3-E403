@@ -14,7 +14,15 @@ node --test tests/*.test.js
 - `output/EC_001.json` ... `output/EC_050.json`: 50 kết quả đã sinh và xác minh.
 - `logging/trace.jsonl`: trace của lượt chạy mới nhất; lệnh chạy luôn ghi đè.
 - `logging/metadata.json`: runtime, model khai báo, phân bố kết quả và số record.
-- `output.zip`: artifact nộp bài, chỉ chứa đúng 50 JSON (được tạo sau bước validation).
+- `submission.zip`: artifact nộp bài theo biểu mẫu mới, gồm thư mục `output/` chứa đúng 50 JSON cùng `architecture.md`, `trace.jsonl` và `metadata.json` ở root ZIP.
+
+```text
+submission.zip
+├── output/EC_001.json ... output/EC_050.json
+├── architecture.md
+├── trace.jsonl
+└── metadata.json
+```
 
 Pipeline nghiệp vụ là deterministic: mọi ID, timestamp và số tiền đều được tính trực tiếp từ CSV. Lớp LLM audit là tùy chọn và không được quyền thay đổi kết quả đã qua policy/verifier, vì vậy có thể chạy ngay cả khi chưa có API key.
 

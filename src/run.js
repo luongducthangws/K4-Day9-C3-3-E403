@@ -63,6 +63,8 @@ async function main() {
   const metadata = {
     run_id: runId,
     generated_at: new Date().toISOString(),
+    cohort: 'K4',
+    starter_repository: 'https://github.com/VinUni-AI20k/K4-Day9-Multi-Agent-A2A',
     policy_version: POLICY_VERSION,
     model: {
       provider: MODEL.provider,
@@ -73,6 +75,11 @@ async function main() {
     },
     framework: 'Custom A2A-style deterministic multi-agent orchestration (Node.js standard library)',
     runtime: `Node.js ${process.version}`,
+    tools: [
+      'Node.js standard library',
+      'Groq Chat Completions API',
+      'Olist CSV datasets'
+    ],
     cases_processed: caseFiles.length,
     cases_verified: caseFiles.length,
     dataset_records: repository.getDatasetCounts(),

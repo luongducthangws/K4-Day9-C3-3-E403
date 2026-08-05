@@ -1,6 +1,8 @@
 {
   "run_id": "ecc14f59-1791-45fe-a373-4f1cd1b996df",
   "generated_at": "2026-08-05T08:43:49.357Z",
+  "cohort": "K4",
+  "starter_repository": "https://github.com/VinUni-AI20k/K4-Day9-Multi-Agent-A2A",
   "policy_version": "EC_POLICY_V2",
   "model": {
     "provider": "Groq",
@@ -11,6 +13,11 @@
   },
   "framework": "Custom A2A-style deterministic multi-agent orchestration (Node.js standard library)",
   "runtime": "Node.js v22.20.0",
+  "tools": [
+    "Node.js standard library",
+    "Groq Chat Completions API",
+    "Olist CSV datasets"
+  ],
   "cases_processed": 50,
   "cases_verified": 50,
   "dataset_records": {
