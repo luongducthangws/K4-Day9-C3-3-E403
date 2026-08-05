@@ -1,13 +1,13 @@
 {
-  "run_id": "bd5711b6-35d2-4cb0-9407-3f81bb971ad2",
-  "generated_at": "2026-08-05T08:17:40.983Z",
+  "run_id": "ecc14f59-1791-45fe-a373-4f1cd1b996df",
+  "generated_at": "2026-08-05T08:43:49.357Z",
   "policy_version": "EC_POLICY_V2",
   "model": {
     "provider": "Groq",
     "name": "llama-3.1-8b-instant",
     "parameter_size": "8B",
-    "usage": "not_invoked_no_api_key",
-    "llm_audit_enabled": false
+    "usage": "advisory_audit",
+    "llm_audit_enabled": true
   },
   "framework": "Custom A2A-style deterministic multi-agent orchestration (Node.js standard library)",
   "runtime": "Node.js v22.20.0",
@@ -29,5 +29,5 @@
     "valid_split_payment": 8,
     "unavailable_order_paid": 6
   },
-  "trace_events": 400
+  "trace_events": 450
 }
