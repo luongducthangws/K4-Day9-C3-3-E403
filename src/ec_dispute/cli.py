@@ -12,6 +12,7 @@ from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
+from .constants import DEFAULT_MODEL_ID, MODEL_SPECS
 from .data_store import OlistDataStore
 from .graph import InvestigationGraph
 from .ollama_client import OllamaPolicyClient
@@ -40,6 +41,16 @@ def run_pipeline(
 ) -> dict[str, Any]:
     if not 1 <= workers <= 8:
         raise ValueError("workers must be between 1 and 8")
+    model_spec = None
+    if model_id is not None:
+        model_spec = MODEL_SPECS.get(model_id)
+        if model_spec is None:
+            supported = ", ".join(sorted(MODEL_SPECS))
+            raise ValueError(
+                f"Unsupported or undeclared model {model_id!r}; supported: {supported}"
+            )
+        if model_spec["parameter_size_billion"] > 10:
+            raise ValueError(f"Model exceeds the 10B limit: {model_id}")
     input_dir = project_root / "input"
     output_dir = project_root / "output"
     logging_dir = project_root / "logging"
@@ -92,9 +103,12 @@ def run_pipeline(
     model_metadata = (
         {
             "id": model_id,
+            "display_name": model_spec["display_name"],
             "type": "local_llm_via_ollama",
-            "parameter_size_billion": 7.61 if model_id == "qwen2.5:7b" else None,
-            "under_10_billion_parameters": model_id == "qwen2.5:7b",
+            "parameter_size_billion": model_spec["parameter_size_billion"],
+            "under_10_billion_parameters": (
+                model_spec["parameter_size_billion"] <= 10
+            ),
             "llm_used": True,
             "api_key_required": False,
             "call_count": len(usage_records),
@@ -149,8 +163,8 @@ def main() -> None:
     )
     parser.add_argument(
         "--model",
-        default=None,
-        help="Ollama model ID; for this project use qwen2.5:7b",
+        default=DEFAULT_MODEL_ID,
+        help=f"Ollama model ID (default: {DEFAULT_MODEL_ID})",
     )
     parser.add_argument(
         "--ollama-host",

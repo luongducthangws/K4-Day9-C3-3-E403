@@ -2,6 +2,18 @@ from __future__ import annotations
 
 POLICY_VERSION = "EC_POLICY_V2"
 
+DEFAULT_MODEL_ID = "gemma2:9b"
+MODEL_SPECS = {
+    "gemma2:9b": {
+        "display_name": "Gemma 2 9B Instruct",
+        "parameter_size_billion": 9.2,
+    },
+    "qwen2.5:7b": {
+        "display_name": "Qwen2.5 7B Instruct",
+        "parameter_size_billion": 7.61,
+    },
+}
+
 PRIMARY_ISSUES = {
     "canceled_order_paid",
     "unavailable_order_paid",

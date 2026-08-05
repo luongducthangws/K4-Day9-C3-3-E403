@@ -260,7 +260,7 @@ Trong repo phải có thêm:
 
 ## 9. Chạy reference implementation
 
-Reference implementation sử dụng Python 3.9+, LangGraph và Qwen2.5-7B chạy local qua Ollama. Deterministic policy engine chọn rule khớp đầu tiên theo thứ tự bắt buộc; Qwen làm LLM Policy Auditor, đọc structured facts/rule matches và xác nhận quyết định. Tiền, thời gian và evidence luôn được tính bằng code để có thể tái hiện.
+Reference implementation sử dụng Python 3.9+, LangGraph và Gemma 2 9B Instruct chạy local qua Ollama, miễn phí và không cần API key. Deterministic policy engine chọn rule khớp đầu tiên theo thứ tự bắt buộc; Gemma làm LLM Policy Auditor, đọc structured facts/rule matches và xác nhận quyết định. Tiền, thời gian và evidence luôn được tính bằng code để có thể tái hiện.
 
 Cài dependency:
 
@@ -273,13 +273,13 @@ Cài và tải model local một lần:
 ```bash
 brew install ollama
 brew services start ollama
-ollama pull qwen2.5:7b
+ollama pull gemma2:9b
 ```
 
 Chạy đủ 50 case với model thật:
 
 ```bash
-python3 run_pipeline.py --model qwen2.5:7b --workers 4
+python3 run_pipeline.py --model gemma2:9b --workers 4
 ```
 
 Chạy kiểm thử:
@@ -300,15 +300,15 @@ Kết quả mong đợi:
 
 - 50 file `output/EC_*.json`.
 - 400 dòng trong `logging/trace.jsonl` (8 handoff event cho mỗi case).
-- `logging/metadata.json` ghi model 7.61B, 50 model call, token usage và phân bố primary issue.
-- 11 test end-to-end và schema hard gate đều `OK`.
+- `logging/metadata.json` ghi model 9.2B, 50 model call, token usage và phân bố primary issue.
+- 12 test end-to-end, model limit và schema hard gate đều `OK`.
 
 Mã nguồn chính nằm trong `src/ec_dispute/`:
 
 - `data_store.py`: đọc và index dữ liệu nguồn.
 - `agents/`: các domain agent và verifier độc lập.
 - `graph.py`: coordinator, contract và handoff graph.
-- `ollama_client.py`: gọi Qwen local với JSON schema, temperature 0 và seed cố định.
+- `ollama_client.py`: gọi Gemma local với JSON schema, temperature 0 và seed cố định.
 - `cli.py`: chạy batch, ghi output, trace và metadata.
 
 Formal JSON Schema dùng làm hard gate nằm tại `schemas/output.schema.json`. Schema yêu cầu đủ field, cấm field dư, kiểm tra enum/type/pattern/array limit và được kết hợp với các kiểm tra cross-field của Verifier Agent.

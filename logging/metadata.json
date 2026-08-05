@@ -1,19 +1,20 @@
 {
-  "run_id": "f893eda9-47c8-4868-a919-79b78b47df3f",
-  "started_at": "2026-08-05T09:27:57.254169+00:00",
-  "finished_at": "2026-08-05T09:33:15.800054+00:00",
+  "run_id": "5eaefe93-639d-422f-97b6-f7561911c4c4",
+  "started_at": "2026-08-05T10:02:19.919451+00:00",
+  "finished_at": "2026-08-05T10:09:04.395863+00:00",
   "case_count": 50,
   "model": {
-    "id": "qwen2.5:7b",
+    "id": "gemma2:9b",
+    "display_name": "Gemma 2 9B Instruct",
     "type": "local_llm_via_ollama",
-    "parameter_size_billion": 7.61,
+    "parameter_size_billion": 9.2,
     "under_10_billion_parameters": true,
     "llm_used": true,
     "api_key_required": false,
     "call_count": 50,
     "guardrail_matches": 50,
-    "prompt_eval_tokens": 17082,
-    "generated_tokens": 2605
+    "prompt_eval_tokens": 18753,
+    "generated_tokens": 1641
   },
   "framework": {
     "name": "LangGraph",

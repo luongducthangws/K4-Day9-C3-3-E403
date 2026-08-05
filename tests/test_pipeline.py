@@ -11,6 +11,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
 from ec_dispute.agents.verifier import VerifierAgent
+from ec_dispute.constants import DEFAULT_MODEL_ID, MODEL_SPECS
 from ec_dispute.data_store import OlistDataStore
 
 
@@ -107,7 +108,9 @@ class GeneratedOutputTests(unittest.TestCase):
             (PROJECT_ROOT / "logging" / "metadata.json").read_text(encoding="utf-8")
         )
         if metadata["model"]["llm_used"]:
-            self.assertEqual(metadata["model"]["id"], "qwen2.5:7b")
+            self.assertEqual(metadata["model"]["id"], DEFAULT_MODEL_ID)
+            self.assertLessEqual(metadata["model"]["parameter_size_billion"], 10)
+            self.assertTrue(metadata["model"]["under_10_billion_parameters"])
             self.assertEqual(metadata["model"]["call_count"], 50)
             self.assertEqual(metadata["model"]["guardrail_matches"], 50)
             policy_events = [
@@ -123,6 +126,12 @@ class GeneratedOutputTests(unittest.TestCase):
                     for event in policy_events
                 )
             )
+
+    def test_default_model_is_declared_and_within_limit(self) -> None:
+        self.assertIn(DEFAULT_MODEL_ID, MODEL_SPECS)
+        self.assertLessEqual(
+            MODEL_SPECS[DEFAULT_MODEL_ID]["parameter_size_billion"], 10
+        )
 
 
 class SchemaHardGateTests(unittest.TestCase):

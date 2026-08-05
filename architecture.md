@@ -63,9 +63,9 @@ Các agent không truyền prompt tự do cho nhau. Handoff là dictionary có c
 
 ## 5. Model dưới 10B và deterministic guardrail
 
-Policy Agent gọi thật `Qwen2.5-7B-Instruct` qua Ollama local. Model có 7.61B tham số, chạy không cần API key và nhận sáu facts đã được các domain agent xác minh: order status, payment total, payment count, reconciliation, delivery variance và danh sách seller handoff trễ.
+Policy Agent gọi thật `Gemma 2 9B Instruct` qua Ollama local. Ollama báo model có 9.2B tham số, tải miễn phí, chạy không cần API key và nhận sáu facts đã được các domain agent xác minh: order status, payment total, payment count, reconciliation, delivery variance và danh sách seller handoff trễ.
 
-Do model dưới 10B có thể bỏ qua thứ tự ưu tiên khi nhiều rule cùng đúng, deterministic policy engine xác định rule khớp có rank thấp nhất trước. Qwen đóng vai trò LLM Policy Auditor: đọc toàn bộ facts và danh sách `priority_rule_matches`, sau đó xác nhận `required_primary_issue` bằng structured JSON gồm `primary_issue`, `confidence` và `reason`. Temperature bằng 0 và seed cố định để tăng tính tái hiện. Nếu model không xác nhận đúng taxonomy, pipeline fail-closed.
+Do model dưới 10B có thể bỏ qua thứ tự ưu tiên khi nhiều rule cùng đúng, deterministic policy engine xác định rule khớp có rank thấp nhất trước. Gemma đóng vai trò LLM Policy Auditor: đọc toàn bộ facts và danh sách `priority_rule_matches`, sau đó xác nhận `required_primary_issue` bằng structured JSON gồm `primary_issue`, `confidence` và `reason`. Temperature bằng 0 và seed cố định để tăng tính tái hiện. Nếu model không xác nhận đúng taxonomy, pipeline fail-closed.
 
 Các phép join, cộng tiền, tính giờ, evidence, refund và actions không giao cho LLM. Cách phân chia này cho model tham gia quyết định nghiệp vụ thật, đồng thời giữ các trường được chấm có thể kiểm chứng từ CSV.
 
@@ -73,7 +73,7 @@ Các phép join, cộng tiền, tính giờ, evidence, refund và actions không
 
 - `output/EC_001.json` đến `output/EC_050.json`: kết quả cuối.
 - `logging/trace.jsonl`: 400 sự kiện của lượt chạy mới nhất, tám sự kiện mỗi case; policy event chứa model ID, reason, token metrics và kết quả guardrail.
-- `logging/metadata.json`: run ID, thời gian, model 7.61B, số model call, token usage, framework, runtime và phân bố primary issue.
+- `logging/metadata.json`: run ID, thời gian, model 9.2B, số model call, token usage, framework, runtime và phân bố primary issue.
 - `tests/test_pipeline.py`: kiểm tra end-to-end và các hard gate quan trọng.
 
 Trace luôn được mở ở chế độ ghi mới. Output `EC_*.json` cũ được thay thế trước mỗi lượt chạy để tránh trộn artifact giữa các run.
