@@ -252,7 +252,7 @@ Nén folder `output/` thành file zip. Zip phải chứa đúng 50 JSON từ `EC
 Trong repo phải có thêm:
 
 - `architecture.md`: sơ đồ agent, vai trò, quyền truy cập và luồng handoff (đặt ở root repo)
-- `individual_5SoCuoiMHV_HoVaTen.md`: báo cáo cá nhân (đặt ở root repo)
+- `individual_01518_HoangThaiDuong.md`: báo cáo cá nhân của Hoàng Thái Dương (đặt ở root repo)
 - `trace.jsonl`: trace chạy thật của 50 case (không append, chỉ cần lượt chạy mới nhất)
 - `metadata.json`: model, parameter size, framework và runtime
 
