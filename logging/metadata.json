@@ -1,0 +1,33 @@
+{
+  "run_id": "bd5711b6-35d2-4cb0-9407-3f81bb971ad2",
+  "generated_at": "2026-08-05T08:17:40.983Z",
+  "policy_version": "EC_POLICY_V2",
+  "model": {
+    "provider": "Groq",
+    "name": "llama-3.1-8b-instant",
+    "parameter_size": "8B",
+    "usage": "not_invoked_no_api_key",
+    "llm_audit_enabled": false
+  },
+  "framework": "Custom A2A-style deterministic multi-agent orchestration (Node.js standard library)",
+  "runtime": "Node.js v22.20.0",
+  "cases_processed": 50,
+  "cases_verified": 50,
+  "dataset_records": {
+    "orders": 99441,
+    "customers": 99441,
+    "items": 112650,
+    "payments": 103886,
+    "products": 32951,
+    "sellers": 3095
+  },
+  "primary_issue_distribution": {
+    "unsupported_late_claim": 8,
+    "late_delivery_seller": 10,
+    "late_delivery_logistics": 10,
+    "canceled_order_paid": 8,
+    "valid_split_payment": 8,
+    "unavailable_order_paid": 6
+  },
+  "trace_events": 400
+}

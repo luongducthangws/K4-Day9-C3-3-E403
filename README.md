@@ -1,5 +1,39 @@
 # K4 Day 09 - Multi-Agent E-commerce Dispute Resolution
 
+## Trạng thái triển khai
+
+Repo đã có pipeline hoàn chỉnh bằng Node.js thuần, không cần cài package ngoài:
+
+```bash
+node src/run.js
+node src/validate.js
+node --test tests/*.test.js
+```
+
+- `src/agents/`: các agent domain, policy, verifier và coordinator.
+- `output/EC_001.json` ... `output/EC_050.json`: 50 kết quả đã sinh và xác minh.
+- `logging/trace.jsonl`: trace của lượt chạy mới nhất; lệnh chạy luôn ghi đè.
+- `logging/metadata.json`: runtime, model khai báo, phân bố kết quả và số record.
+- `output.zip`: artifact nộp bài, chỉ chứa đúng 50 JSON (được tạo sau bước validation).
+
+Pipeline nghiệp vụ là deterministic: mọi ID, timestamp và số tiền đều được tính trực tiếp từ CSV. Lớp LLM audit là tùy chọn và không được quyền thay đổi kết quả đã qua policy/verifier, vì vậy có thể chạy ngay cả khi chưa có API key.
+
+### API key tùy chọn
+
+Sao chép `.env.example` thành `.env`, tạo key Groq rồi điền:
+
+```dotenv
+GROQ_API_KEY=your_key_here
+```
+
+Model được cố định trong `src/config.js` là `llama-3.1-8b-instant` (8B, đúng giới hạn không quá 10B). Chạy audit bằng:
+
+```bash
+node src/run.js --llm-audit
+```
+
+Không commit `.env`; file đã được đưa vào `.gitignore`.
+
 ## 1. Bài toán
 
 Xây dựng một hệ thống multi-agent để điều tra 50 yêu cầu hỗ trợ của khách hàng trên dữ liệu Olist. Với mỗi case, hệ thống phải đối chiếu nhiều nguồn dữ liệu, xác định vấn đề chính và vấn đề phụ, bên chịu trách nhiệm, bằng chứng, khoản hoàn đề xuất và các hành động xử lý.
