@@ -40,7 +40,7 @@ Input được parse bằng Pydantic. CSV được load một lần bằng Polar
 
 ## Model
 
-Google AI model `gemini-3-flash-preview`. Google không công bố parameter size, vì vậy cần xác nhận với giảng viên nếu điều kiện `≤10B` được kiểm tra nghiêm. API key đọc từ `GOOGLE_API_KEY`. Khi chưa có key, pipeline vẫn chạy deterministic và bỏ qua advisory.
+Llama 3.1 8B model (`llama-3.1-8b-instant`) via Groq API. Model size is 8B parameters (meets ≤10B requirement). API key read from `.env` file in `GROQ_API_KEY` field. When key is missing, pipeline runs deterministic and skips advisory.
 
 ## Artifact
 
