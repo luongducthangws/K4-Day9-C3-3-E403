@@ -6,8 +6,8 @@
 
 | Thông tin       | Nội dung     |
 | --------------- | ------------ |
-| Họ và tên       | [Họ và tên]  |
-| MSSV            | [MSSV]       |
+| Họ và tên       | [Phung Dinh Dat]  |
+| MSSV            | [2A202601540]       |
 | Khóa/Lớp        | [K4]         |
 | Vai trò chính   | [Vai trò]    |
 | Ngày hoàn thành | [YYYY-MM-DD] |
