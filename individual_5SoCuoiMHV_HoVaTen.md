@@ -97,11 +97,11 @@ Nếu chưa xử lý xong:
 
 Giải thích ngắn gọn bằng lời của bạn:
 
-1. Dữ liệu đi từ Crossref đến vector index như thế nào?
-2. Evaluation set và ground-truth document IDs dùng để đo retrieval/answer quality ra sao?
-3. Quality checks khác freshness monitoring ở điểm nào trong bài lab?
-4. Vì sao phải dùng cùng test set cho baseline, corrupted và repaired?
-5. Repair được xem là thành công dựa trên artifact và metric nào?
+1. Một case đi từ input JSON qua các agent và trở thành output JSON như thế nào?
+2. Vì sao phải dùng `customer_unique_id` thay vì chỉ dùng `customer_id` để tìm lịch sử khách hàng?
+3. Payment Agent và Delivery Agent tạo những bằng chứng nào cho Policy Agent?
+4. Policy Agent phân biệt seller giao hàng cho carrier trễ với carrier giao đến khách trễ như thế nào?
+5. Verifier ngăn false-positive evidence và output sai schema bằng những kiểm tra nào?
 
 **Câu trả lời:**
 

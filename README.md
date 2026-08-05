@@ -258,6 +258,59 @@ Trong repo phải có thêm:
 
 &rarr; Làm chung trên 1 repo nhóm, báo cáo cá nhân để chung trong repo và nộp repo nhóm này, giữ nguyên tên repo không đổi
 
+## 9. Chạy reference implementation
+
+Reference implementation sử dụng Python 3.9+, LangGraph và Qwen2.5-7B chạy local qua Ollama. Deterministic policy engine chọn rule khớp đầu tiên theo thứ tự bắt buộc; Qwen làm LLM Policy Auditor, đọc structured facts/rule matches và xác nhận quyết định. Tiền, thời gian và evidence luôn được tính bằng code để có thể tái hiện.
+
+Cài dependency:
+
+```bash
+python3 -m pip install -r requirements.txt
+```
+
+Cài và tải model local một lần:
+
+```bash
+brew install ollama
+brew services start ollama
+ollama pull qwen2.5:7b
+```
+
+Chạy đủ 50 case với model thật:
+
+```bash
+python3 run_pipeline.py --model qwen2.5:7b
+```
+
+Chạy kiểm thử:
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+Tạo file nộp bài sau khi toàn bộ test đạt:
+
+```bash
+python3 package_output.py
+```
+
+Script chỉ tạo `output.zip` khi `output/` có đúng 50 JSON, `case_id` khớp tên file và archive vượt qua kiểm tra integrity.
+
+Kết quả mong đợi:
+
+- 50 file `output/EC_*.json`.
+- 400 dòng trong `logging/trace.jsonl` (8 handoff event cho mỗi case).
+- `logging/metadata.json` ghi model 7.61B, 50 model call, token usage và phân bố primary issue.
+- 6 test end-to-end đều `OK`.
+
+Mã nguồn chính nằm trong `src/ec_dispute/`:
+
+- `data_store.py`: đọc và index dữ liệu nguồn.
+- `agents/`: các domain agent và verifier độc lập.
+- `graph.py`: coordinator, contract và handoff graph.
+- `ollama_client.py`: gọi Qwen local với JSON schema, temperature 0 và seed cố định.
+- `cli.py`: chạy batch, ghi output, trace và metadata.
+
 | Thời gian   | Checkpoint   | Nội dung             |
 | ----------- | ------------ | -------------------- |
 | 13h-13h30   | Checkpoint 1 | Công bố input đề bài |

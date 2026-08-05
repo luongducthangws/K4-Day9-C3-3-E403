@@ -1,0 +1,34 @@
+{
+  "run_id": "85c49570-048f-4aaf-9794-7a9ff3b04676",
+  "started_at": "2026-08-05T08:57:22.922827+00:00",
+  "finished_at": "2026-08-05T09:02:43.287106+00:00",
+  "case_count": 50,
+  "model": {
+    "id": "qwen2.5:7b",
+    "type": "local_llm_via_ollama",
+    "parameter_size_billion": 7.61,
+    "under_10_billion_parameters": true,
+    "llm_used": true,
+    "api_key_required": false,
+    "call_count": 50,
+    "guardrail_matches": 50,
+    "prompt_eval_tokens": 17082,
+    "generated_tokens": 2606
+  },
+  "framework": {
+    "name": "LangGraph",
+    "version": "0.6.11"
+  },
+  "runtime": {
+    "python": "3.9.6",
+    "platform": "macOS-26.5-arm64-arm-64bit"
+  },
+  "primary_issue_counts": {
+    "canceled_order_paid": 8,
+    "late_delivery_logistics": 10,
+    "late_delivery_seller": 10,
+    "unavailable_order_paid": 6,
+    "unsupported_late_claim": 8,
+    "valid_split_payment": 8
+  }
+}
