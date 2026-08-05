@@ -4,13 +4,11 @@
 
 | Thông tin | Nội dung |
 | --- | --- |
-| Họ và tên | `[CẦN ĐIỀN HỌ VÀ TÊN]` |
-| MSSV | `[CẦN ĐIỀN MSSV]` |
+| Họ và tên | Lương Trí Tuệ |
+| MSSV | 2A202601919 |
 | Khóa/Lớp | K4 |
 | Vai trò chính | Multi-Agent Pipeline & Verification Engineer |
 | Ngày hoàn thành | 2026-08-05 |
-
-Hai trường nhận diện cá nhân được giữ trống có chủ đích vì không có trong đề bài; cần đổi tên file theo 5 số cuối MSSV và họ tên trước khi nộp nếu giảng viên yêu cầu.
 
 ## 2. Vai trò và phạm vi công việc
 
@@ -105,6 +103,6 @@ Các câu hỏi Crossref/vector index trong mẫu gốc không thuộc bài Olis
 - [x] Báo cáo không chứa `.env`, API key, token hoặc secret.
 - [x] Báo cáo này không phải bản sao nguyên văn của báo cáo nhóm hoặc báo cáo thành viên khác.
 
-**Họ và tên:** `[CẦN ĐIỀN HỌ VÀ TÊN]`
+**Họ và tên:** Lương Trí Tuệ
 
 **Ngày xác nhận:** 2026-08-05
