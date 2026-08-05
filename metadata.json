@@ -1,0 +1,7 @@
+{
+  "model_name": "qwen/qwen-2.5-7b-instruct",
+  "parameter_size": "7B",
+  "provider": "OpenRouter",
+  "framework": "Python / Custom Multi-Agent Rule Engine",
+  "runtime": "Python 3.10"
+}

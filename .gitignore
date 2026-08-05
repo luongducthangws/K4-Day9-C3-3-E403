@@ -1,0 +1,5 @@
+.env
+output.zip
+__pycache__/
+*.pyc
+input.zip

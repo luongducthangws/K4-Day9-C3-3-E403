@@ -6,11 +6,11 @@
 
 | Thông tin       | Nội dung     |
 | --------------- | ------------ |
-| Họ và tên       | [Họ và tên]  |
-| MSSV            | [MSSV]       |
-| Khóa/Lớp        | [K4]         |
-| Vai trò chính   | [Vai trò]    |
-| Ngày hoàn thành | [YYYY-MM-DD] |
+| Họ và tên       | Lương Đức Thắng  |
+| MSSV            | 01196        |
+| Khóa/Lớp        | K4           |
+| Vai trò chính   | Leader  |
+| Ngày hoàn thành | 05-08-2026 |
 
 ## 2. Vai trò và phạm vi công việc
 
